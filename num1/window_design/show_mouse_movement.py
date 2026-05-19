@@ -126,7 +126,12 @@ class Window_mouse:
         # 获取录制的按键状态
         left = "按下" if self.mouse_data[idx][2] == 1 else "松开"
         right = "按下" if self.mouse_data[idx][3] == 1 else "松开"
-        scroll = "上滚" if self.mouse_data[idx][4] == 1 else "下滚" if self.mouse_data[idx][4] == -1 else "无"
+        scroll_dir = self.mouse_data[idx][4]
+        scroll_count = self.mouse_data[idx][5]
+        if scroll_count > 0:
+            scroll = f"{'上滚' if scroll_dir == 1 else '下滚'} {scroll_count}格"
+        else:
+            scroll = "无"
 
         info = (
             f"序号：{idx}\n"
@@ -178,18 +183,18 @@ class Window_mouse:
             return
 
         # 获取当前帧的完整数据
-        x1, y1, left, right, scroll = self.mouse_data[index]
+        x1, y1, left, right, scroll_dir, scroll_count = self.mouse_data[index]
         self.canvas.moveto(img_mouse_id, int(x1), int(y1))
 
         # 绘制按键状态标记（左键红圈、右键绿圈、滚轮蓝圈）
-        self.draw_key_state(x1, y1, left, right, scroll)
+        self.draw_key_state(x1, y1, left, right, scroll_dir, scroll_count)
 
-        print(f"帧{index}: x={x1}, y={y1}, 左键={left}, 右键={right}, 滚轮={scroll}")
+        print(f"帧{index}: x={x1}, y={y1}, 左键={left}, 右键={right}, 滚轮={scroll_dir}×{scroll_count}")
         time.sleep(self.frame_interval - 0.001)
         self.canvas.after(1, self.move_step, index + 1, img_mouse_id)
 
     # 绘制按键状态标记
-    def draw_key_state(self, x, y, left, right, scroll):
+    def draw_key_state(self, x, y, left, right, scroll_dir, scroll_count=0):
         # 清除上一帧的按键标记
         if self.key_mark_id:
             self.canvas.delete(self.key_mark_id)
@@ -208,11 +213,16 @@ class Window_mouse:
                 x - r, y - r, x + r, y + r,
                 outline="green", width=2, fill="green"
             )
-        # 滚轮触发：蓝色空心圆
-        elif scroll != 0:
+        # 滚轮触发：蓝色空心圆 + 格数文字
+        elif scroll_count > 0:
             self.key_mark_id = self.canvas.create_oval(
                 x - r, y - r, x + r, y + r,
                 outline="blue", width=3, fill=""
+            )
+            self.canvas.create_text(
+                x, y - r - 12,
+                text=f"{'↑' if scroll_dir == 1 else '↓'}{scroll_count}",
+                fill="blue", font=("Arial", 10, "bold")
             )
 
     def on_closing(self):
@@ -233,19 +243,20 @@ class Window_mouse:
         self.kdtree = KDTree(self.draw_position)
         self.move_step(0, self.img_mouse_id)
 
-    # 读取完整的CSV数据（保留5列）
+    # 读取完整的CSV数据（6列：x, y, left, right, scroll_direction, scroll_count）
     def show_mouse_movement(self, path):
         with open(path, "r", encoding="utf-8") as f:
             reader = csv.reader(f)
             for row in reader:
-                # 解析5列数据：x/y（缩放）、左键、右键、滚轮
+                # 解析6列数据：x/y（缩放）、左键、右键、滚轮方向、滚轮格数
                 x = float(row[0]) / self.window_scale
                 y = float(row[1]) / self.window_scale
                 left = int(row[2])
                 right = int(row[3])
-                scroll = int(row[4])
+                scroll_dir = int(row[4])
+                scroll_count = int(row[5])
 
-                self.mouse_data.append([x, y, left, right, scroll])
+                self.mouse_data.append([x, y, left, right, scroll_dir, scroll_count])
                 self.draw_position.append([x, y])  # 轨迹绘制仅用x/y
 
 

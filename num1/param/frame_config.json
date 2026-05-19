@@ -1,6 +1,8 @@
 {
     "frame_interval": 0.0015,
     "window_scale": 1.5,
+    "start_record_button": "f9",
     "start_play_button": "f9",
-    "stop_button": "f10"
+    "stop_button": "f10",
+    "scroll_multiplier": 125
 }
