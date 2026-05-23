@@ -12,7 +12,7 @@ class MousePlayer:
     def __init__(self):
         self.PARAM_FOLDER = "param"
         self.frame_interval = 0.0015
-        self.scroll_multiplier = 125
+        self.scroll_multiplier = 120
         self.last_left = 0
         self.last_right = 0
         self.load_config()
@@ -26,7 +26,7 @@ class MousePlayer:
                 config = json.load(f)
             self.frame_interval = config.get("frame_interval", 0.0015)
             self.start_button = config.get("start_play_button")
-            self.scroll_multiplier = config.get("scroll_multiplier", 125)
+            self.scroll_multiplier = config.get("scroll_multiplier", 120)
         except:
             self.frame_interval = 0.0015
 
@@ -84,7 +84,7 @@ class MousePlayer:
                     pyautogui.mouseUp(button="right", _pause=False)
                 self.last_right = right
 
-            # 滚轮（帧采样，方向×格数×倍率系数）
+            # 滚轮（方向 × 格数 × 倍率系数）
             if scroll_count > 0:
                 pyautogui.scroll(scroll_dir * scroll_count * self.scroll_multiplier, _pause=False)
 

@@ -22,6 +22,7 @@ class KeyboardRecorder:
         self.recording = False
         self.file_name = None
         self._hook_callback = None
+        self.stop_event = None
 
     def add_delete(self, x):
         if not self.recording:
@@ -69,9 +70,15 @@ class KeyboardRecorder:
             print(f" 键盘保存完成：{self.file_name}")
 
     def run_recording(self):
-        """等待停止键后结束录制"""
-        keyboard.wait(self.stop_button)
-        print(" 停止录制（键盘）")
+        """等待停止键或外部信号后结束录制"""
+        while True:
+            if self.stop_event and self.stop_event.is_set():
+                print(" 停止录制（键盘）- 共享信号")
+                break
+            if keyboard.is_pressed(self.stop_button):
+                print(" 停止录制（键盘）- 按键")
+                break
+            time.sleep(0.05)
         self.stop()
 
 

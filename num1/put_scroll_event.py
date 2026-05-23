@@ -58,7 +58,7 @@ class ScrollPlayer:
         for frame_index, direction, amount in data:
             if direction != 0 and amount > 0:
                 scroll_value = direction * amount
-                pyautogui.scroll(scroll_value*125)
+                pyautogui.scroll(scroll_value*120)
                 print(f" 帧{frame_index}: 滚动 {scroll_value}")
             time.sleep(self.frame_interval)
 

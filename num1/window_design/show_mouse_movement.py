@@ -178,7 +178,7 @@ class Window_mouse:
             self.index = index
             return
 
-        if index >= len(self.mouse_data):
+        if not self.mouse_data or index >= len(self.mouse_data):
             self.pause = True
             return
 
@@ -226,11 +226,18 @@ class Window_mouse:
             )
 
     def on_closing(self):
-        self.root.destroy()
-        # sys.exit()
+        self.root.withdraw()
+        self.time_win.withdraw()
+        self.tip_win.withdraw()
 
     def draw_movement(self, path):
         self.show_mouse_movement(path)
+        if not self.draw_position:
+            self.canvas.create_text(
+                self.canvas.winfo_width() / 2, self.canvas.winfo_height() / 2,
+                text="无鼠标轨迹数据", font=("Arial", 24), fill="red"
+            )
+            return
         # 绘制轨迹线（仅用x/y）
         for i in range(len(self.draw_position) - 1):
             x1, y1 = self.draw_position[i]
@@ -243,18 +250,20 @@ class Window_mouse:
         self.kdtree = KDTree(self.draw_position)
         self.move_step(0, self.img_mouse_id)
 
-    # 读取完整的CSV数据（6列：x, y, left, right, scroll_direction, scroll_count）
+    # 读取完整的CSV数据（兼容 4/5/6 列格式）
     def show_mouse_movement(self, path):
         with open(path, "r", encoding="utf-8") as f:
             reader = csv.reader(f)
             for row in reader:
-                # 解析6列数据：x/y（缩放）、左键、右键、滚轮方向、滚轮格数
+                if not row:
+                    continue
+                # 兼容旧格式：4列(x,y,left,right)、5列(+scroll_dir)、6列(+scroll_count)
                 x = float(row[0]) / self.window_scale
                 y = float(row[1]) / self.window_scale
-                left = int(row[2])
-                right = int(row[3])
-                scroll_dir = int(row[4])
-                scroll_count = int(row[5])
+                left = int(row[2]) if len(row) > 2 else 0
+                right = int(row[3]) if len(row) > 3 else 0
+                scroll_dir = int(row[4]) if len(row) > 4 else 0
+                scroll_count = int(row[5]) if len(row) > 5 else 0
 
                 self.mouse_data.append([x, y, left, right, scroll_dir, scroll_count])
                 self.draw_position.append([x, y])  # 轨迹绘制仅用x/y

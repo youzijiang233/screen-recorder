@@ -38,6 +38,7 @@ class MouseRecorder:
         self.recording = False
         self.file_path = None
         self._running = False
+        self.stop_event = None
 
     # 鼠标移动监听
     def on_move(self, x, y):
@@ -91,8 +92,11 @@ class MouseRecorder:
     def run_sampling(self):
         """采样循环：在后台线程中运行，同时监听停止键"""
         while self._running:
+            if self.stop_event and self.stop_event.is_set():
+                print(" 停止录制（鼠标）- 共享信号")
+                break
             if keyboard.is_pressed(self.stop_button):
-                print(" 停止录制（鼠标）")
+                print(" 停止录制（鼠标）- 按键")
                 break
 
             if self.recording:
