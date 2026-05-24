@@ -3,17 +3,21 @@ import csv
 import os
 import json
 import threading
+from pathlib import Path
 from pynput import mouse
 import keyboard
+
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 class ScrollRecorder:
     def __init__(self):
         # 配置初始化
-        if not os.path.exists("save"):
-            os.makedirs("save")
+        save_dir = PROJECT_ROOT / "save"
+        if not save_dir.exists():
+            save_dir.mkdir(parents=True)
 
-        with open("param/frame_config.json", "r", encoding="utf-8") as f:
+        with open(PROJECT_ROOT / "param" / "frame_config.json", "r", encoding="utf-8") as f:
             config = json.load(f)
         self.frame_interval = config["frame_interval"]
         self.stop_button = config["stop_button"]
@@ -79,4 +83,4 @@ class ScrollRecorder:
 
 if __name__ == '__main__':
     recorder = ScrollRecorder()
-    recorder.start_record(file_path="save/scroll_event.csv")
+    recorder.start_record(file_path=str(PROJECT_ROOT / "save" / "scroll_event.csv"))

@@ -86,5 +86,5 @@ if __name__ == '__main__':
     recorder = KeyboardRecorder()
     recorder.ready()
     input("按回车开始录制...")
-    recorder.start("save/dir2/save2.txt")
+    recorder.start(os.path.join(SCRIPT_DIR, "save", "dir2", "save2.txt"))
     recorder.run_recording()

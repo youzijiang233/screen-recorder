@@ -1,10 +1,19 @@
 import tkinter as tk
 import os
 import re
+import sys
 import json
 import threading
 import time
 import traceback
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
+WINDOW_DESIGN_DIR = Path(__file__).resolve().parent
+for _p in (str(PROJECT_ROOT), str(WINDOW_DESIGN_DIR)):
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
+
 import keyboard
 from tkinter import messagebox
 
@@ -23,7 +32,7 @@ class MainWindow(tk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
         self.parent = parent
-        self.work_path = "../save"
+        self.work_path = str(PROJECT_ROOT / "save")
         self.load_window_config()
         if not os.path.exists(self.work_path):
             os.mkdir(self.work_path)
@@ -43,7 +52,7 @@ class MainWindow(tk.Frame):
         self.packing()
 
     def load_window_config(self):
-        config_path = "../param/controller.json"
+        config_path = PROJECT_ROOT / "param" / "controller.json"
         default_width = 700
         default_height = 500
         try:
@@ -54,7 +63,7 @@ class MainWindow(tk.Frame):
         except:
             width = default_width
             height = default_height
-        self.parent.geometry(f"{width}x{height}")
+        self.winfo_toplevel().geometry(f"{width}x{height}")
 
     def on_item_click(self, label1, event):
         try:
@@ -114,7 +123,7 @@ class MainWindow(tk.Frame):
 
     def _load_record_config(self):
         """读取录制相关配置"""
-        config_path = os.path.join(self.work_path, "..", "param", "frame_config.json")
+        config_path = PROJECT_ROOT / "param" / "frame_config.json"
         try:
             with open(config_path, "r", encoding="utf-8") as f:
                 config = json.load(f)
@@ -474,8 +483,8 @@ class SettingsWindow:
         self.root.attributes("-topmost", True)
         self.root.resizable(False, False)
 
-        self.controller_path = os.path.join("..", "param", "controller.json")
-        self.frame_config_path = os.path.join("..", "param", "frame_config.json")
+        self.controller_path = PROJECT_ROOT / "param" / "controller.json"
+        self.frame_config_path = PROJECT_ROOT / "param" / "frame_config.json"
 
         self.controller_data = self._load_json(self.controller_path)
         self.frame_data = self._load_json(self.frame_config_path)

@@ -136,5 +136,5 @@ if __name__ == '__main__':
     recorder = MouseRecorder()
     recorder.ready()
     input("按回车开始录制...")
-    recorder.start("save/mouse_movement.csv")
+    recorder.start(os.path.join(SCRIPT_DIR, "save", "mouse_movement.csv"))
     recorder.run_sampling()

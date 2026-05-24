@@ -4,13 +4,16 @@ import json
 import time
 import os
 import keyboard
+from pathlib import Path
 
 # 关闭 PyAutoGUI 防呆保护（解决你之前的报错）
 pyautogui.FAILSAFE = False
 
+PROJECT_ROOT = Path(__file__).resolve().parent
+
 class MousePlayer:
     def __init__(self):
-        self.PARAM_FOLDER = "param"
+        self.PARAM_FOLDER = PROJECT_ROOT / "param"
         self.frame_interval = 0.0015
         self.scroll_multiplier = 120
         self.last_left = 0
@@ -95,4 +98,4 @@ class MousePlayer:
 if __name__ == "__main__":
     # 测试：直接传入文件路径
     player = MousePlayer()
-    player.play("save/mouse_movement.csv")
+    player.play(str(PROJECT_ROOT / "save" / "mouse_movement.csv"))

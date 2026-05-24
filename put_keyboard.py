@@ -3,11 +3,14 @@ import threading
 import time
 import pyautogui
 import json
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent
 
 
 class KeyboardSimulator:
     def __init__(self):
-        config_path = "param/frame_config.json"
+        config_path = PROJECT_ROOT / "param" / "frame_config.json"
         try:
             with open(config_path, "r", encoding="utf-8") as f:
                 config = json.load(f)
@@ -77,4 +80,4 @@ class KeyboardSimulator:
 # 主程序调用（完全保留原有写法）
 if __name__ == '__main__':
     simulator = KeyboardSimulator()
-    simulator.react_keyboard("save/dir1/save2.txt")
+    simulator.react_keyboard(str(PROJECT_ROOT / "save" / "dir1" / "save2.txt"))

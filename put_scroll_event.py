@@ -4,14 +4,17 @@ import json
 import time
 import os
 import keyboard
+from pathlib import Path
 
 # 关闭 PyAutoGUI 防呆保护
 pyautogui.FAILSAFE = False
 
+PROJECT_ROOT = Path(__file__).resolve().parent
+
 
 class ScrollPlayer:
     def __init__(self):
-        self.PARAM_FOLDER = "param"
+        self.PARAM_FOLDER = PROJECT_ROOT / "param"
         self.frame_interval = 0.0015
         self.start_button = 'f9'
         self.load_config()
@@ -68,4 +71,4 @@ class ScrollPlayer:
 if __name__ == "__main__":
     # pyautogui.scroll(-1000)  # -1 = 向下1格，1 = 向上1格
     player = ScrollPlayer()
-    player.play("save/scroll_event.csv")
+    player.play(str(PROJECT_ROOT / "save" / "scroll_event.csv"))

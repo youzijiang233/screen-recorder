@@ -3,10 +3,13 @@ from ctypes import windll, wintypes, byref
 import sys
 import json
 import csv
+from pathlib import Path
 from scipy.spatial import KDTree
 import keyboard
 from PIL import Image, ImageTk
 import time
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 class Point:
@@ -40,7 +43,7 @@ class Window_mouse:
 
         # 鼠标图标
         self.time_step = 0
-        img_mouse = Image.open('../util/img/mouse.png')
+        img_mouse = Image.open(PROJECT_ROOT / "util" / "img" / "mouse.png")
         img_mouse.thumbnail((20, 20), Image.Resampling.LANCZOS)
         self.img_mouse = ImageTk.PhotoImage(img_mouse)
         self.img_mouse_id = self.canvas.create_image(0, 0, anchor=tk.NW, image=self.img_mouse)
@@ -92,7 +95,7 @@ class Window_mouse:
         self.draw_position = []  # 轨迹绘制仅用x/y
 
     def load_param(self):
-        with open("../param/frame_config.json", "r", encoding="utf-8") as f:
+        with open(PROJECT_ROOT / "param" / "frame_config.json", "r", encoding="utf-8") as f:
             config = json.load(f)
         self.frame_interval = config["frame_interval"]
         self.window_scale = config["window_scale"]
@@ -272,5 +275,5 @@ class Window_mouse:
 if __name__ == '__main__':
     root = tk.Tk()
     win = Window_mouse(root)
-    win.start_show_mouse_movement("../save/mouse_movement.csv")
+    win.start_show_mouse_movement(str(PROJECT_ROOT / "save" / "mouse_movement.csv"))
     root.mainloop()

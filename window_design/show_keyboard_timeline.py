@@ -2,6 +2,9 @@ import tkinter as tk
 from tkinter import messagebox, simpledialog
 import ast
 import os
+from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
 
 class KeyboardTimelineViewer:
@@ -484,5 +487,5 @@ class KeyboardTimelineViewer:
 
 if __name__ == '__main__':
     viewer = KeyboardTimelineViewer()
-    viewer.load_and_draw("../save/dir1/save2.txt")
+    viewer.load_and_draw(str(PROJECT_ROOT / "save" / "dir1" / "save2.txt"))
     viewer.window.mainloop()
